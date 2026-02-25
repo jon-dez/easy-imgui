@@ -1,5 +1,6 @@
 #include <functional>
 #include <sstream>
+#include <cstdint>
 
 namespace TP {
     void prepare_pool(uint32_t number_threads = 0);
