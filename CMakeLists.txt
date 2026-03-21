@@ -76,8 +76,28 @@ target_include_directories(${P} PRIVATE
     # +ImGui with easy-imgui.
     imgui/examples
     imgui/examples/libs/gl3w
-    imgui/examples/libs/glfw/include
 )
+# On Linux, use system GLFW headers (3.4+) for glfwWindowHintString, WM_CLASS, app_id
+# On other platforms, use bundled GLFW headers
+if(NOT LINUX)
+    target_include_directories(${P} PRIVATE imgui/examples/libs/glfw/include)
+else()
+    target_include_directories(${P} PRIVATE $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>)
+    # GLFW 3.3 (e.g. Ubuntu 24.04) lacks GLFW_X11_CLASS_NAME and GLFW_WAYLAND_APP_ID
+    include(CheckCXXSourceCompiles)
+    get_target_property(GLFW_INCLUDE glfw INTERFACE_INCLUDE_DIRECTORIES)
+    set(CMAKE_REQUIRED_INCLUDES ${GLFW_INCLUDE})
+    check_cxx_source_compiles([[
+    #include <GLFW/glfw3.h>
+    int main() { (void)GLFW_WAYLAND_APP_ID; return 0; }
+    ]] GLFW_HAS_WM_CLASS_HINTS)
+    if(NOT GLFW_HAS_WM_CLASS_HINTS)
+        target_compile_definitions(${P} PRIVATE
+            GLFW_X11_CLASS_NAME=0x00024001
+            GLFW_WAYLAND_APP_ID=0x00026001
+        )
+    endif()
+endif()
 
 # Let's add the glue that forms a bond known as easy-imgui.
 target_link_libraries(${P}

@@ -13,6 +13,7 @@ struct WindowInit {
     const char* title;
     int width;
     int height;
+    const char* wm_class = nullptr;
 };
 /**
  * When imgui_calls() returns a value < 0, then shutdown ImGui.

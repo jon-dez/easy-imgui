@@ -75,6 +75,10 @@ int ImGuiMain(WindowInit window_init, ImGuiCallsCB imgui_calls, void (*on_graphi
     if((init_flags & NoWindowDecoration) == NoWindowDecoration)
         // Do not display the close/maximize widgets.
         glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+    if (window_init.wm_class) {
+        glfwWindowHintString(GLFW_X11_CLASS_NAME, window_init.wm_class);
+        glfwWindowHintString(GLFW_WAYLAND_APP_ID, window_init.wm_class);
+    }
     // Create window with graphics context
     window = glfwCreateWindow(window_init.width, window_init.height, window_init.title, NULL, NULL);
     if (window == NULL)
